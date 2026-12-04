@@ -1,4 +1,4 @@
-name: Deploy and Validate Metadata
+name: Deploy and Validate Metadata t
 
 on:
   pull_request:
