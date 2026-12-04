@@ -83,3 +83,12 @@ jobs:
             --jwt-key-file server.key \
             --instance-url "$SF_INSTANCE_URL" \
             --alias target-org
+
+      - name: Deploy Delta
+        run: |
+          if [ -f delta/package/package.xml ]; then
+            sf project deploy start \
+              --manifest delta/package/package.xml \
+              --target-org target-org \
+              --wait 60
+          fi
