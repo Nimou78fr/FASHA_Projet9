@@ -9,7 +9,7 @@ global class UpdateAllAccounts
             FROM Account
         ]);
     }
-// lancement de l'execution
+// lancement de l'execution etape 2
     global void execute(
         Database.BatchableContext context,
         List<SObject> scope
