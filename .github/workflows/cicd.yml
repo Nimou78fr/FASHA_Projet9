@@ -1,1 +1,65 @@
+name: Deploy and Validate Metadata t
 
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Salesforce CLI
+        run: |
+          npm install --global @salesforce/cli
+
+      - name: Install Git Delta Plugin
+        run: |
+          echo "y" | sf plugins install sfdx-git-delta --force
+      
+      - name: Verify Install Git Delta Plugin
+        run: sf plugins
+      
+      - name: Generate Delta
+        run: |
+          mkdir -p delta
+
+          TO_COMMIT=$(git rev-parse HEAD)
+
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            FROM_COMMIT=$(git rev-parse HEAD^)
+          else
+            echo "No parent commit found."
+            echo "This is the first commit. Delta generation skipped."
+            exit 0
+          fi
+
+          echo "FROM: $FROM_COMMIT"
+          echo "TO: $TO_COMMIT"
+
+          sf sgd source delta \
+            --from "$FROM_COMMIT" \
+            --to "$TO_COMMIT" \
+            --output-dir delta \
+            --generate-delta
+
+      - name: Display Delta
+        run: |
+          echo "Generated files:"
+
+          find delta -type f || true
+
+          if [ -f delta/package/package.xml ]; then
+            echo "Package XML:"
+            cat delta/package/package.xml
+          else
+            echo "No metadata changes detected or package.xml was not generated."
+          fi
