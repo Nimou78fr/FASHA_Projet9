@@ -3,11 +3,11 @@ name: Deploy and Validate Metadata t
 on:
   pull_request:
     branches:
-      - main
+      - DEV
 
   push:
     branches:
-      - main
+      - DEV
 
 jobs:
   deploy:
